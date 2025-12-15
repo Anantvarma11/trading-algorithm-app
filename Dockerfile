@@ -37,7 +37,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ ./backend/
 
 # Copy frontend build output to static directory
-COPY --from=frontend-builder /app/frontend/dist ./static
+# Backend expects static files at backend/static/
+COPY --from=frontend-builder /app/frontend/dist ./backend/static
 
 # Copy database file (if exists, for pre-seeded data)
 COPY trading_app.db ./trading_app.db
