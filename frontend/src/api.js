@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:8000';
+const API_BASE = '';
 
 export async function fetchStocks() {
     const res = await fetch(`${API_BASE}/stocks`);

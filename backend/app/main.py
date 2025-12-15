@@ -1,9 +1,13 @@
 from fastapi import FastAPI, Query, Depends, HTTPException
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from sqlmodel import Session, select, func
 from typing import List, Optional
 from datetime import datetime, timedelta
 import contextlib
 import numpy as np
+import os
+from pathlib import Path
 
 from backend.app.database import create_db_and_tables, get_session
 from backend.app.models import Signal, PriceData
@@ -224,3 +228,32 @@ def get_price_history(
         )
 
     return result
+
+
+# ================================
+# Static File Serving (Production)
+# ================================
+# Determine static files path (relative to where uvicorn runs from)
+STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
+
+# Mount static files for assets (js, css, images)
+if STATIC_DIR.exists():
+    app.mount("/assets", StaticFiles(directory=STATIC_DIR / "assets"), name="assets")
+
+
+# Catch-all route for SPA - must be defined AFTER all API routes
+@app.get("/{full_path:path}")
+async def serve_spa(full_path: str):
+    """Serve the React SPA for any non-API routes"""
+    # Check if static directory exists (production mode)
+    if not STATIC_DIR.exists():
+        return {
+            "message": "Frontend not built. Run in development mode or build frontend."
+        }
+
+    # Serve index.html for SPA routing
+    index_path = STATIC_DIR / "index.html"
+    if index_path.exists():
+        return FileResponse(index_path)
+
+    return {"error": "index.html not found"}
