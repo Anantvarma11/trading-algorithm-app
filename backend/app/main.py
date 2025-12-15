@@ -33,9 +33,9 @@ app.add_middleware(
 )
 
 
-@app.get("/")
-def read_root():
-    return {"message": "Trading Signal Analytics Platform API"}
+@app.get("/api/health")
+def health_check():
+    return {"message": "Trading Signal Analytics Platform API", "status": "ok"}
 
 
 @app.get("/stocks")
