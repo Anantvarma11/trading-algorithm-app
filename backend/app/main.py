@@ -233,8 +233,8 @@ def get_price_history(
 # ================================
 # Static File Serving (Production)
 # ================================
-# Determine static files path (relative to where uvicorn runs from)
-STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
+# Determine static files path (backend/static/)
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 # Mount static files for assets (js, css, images)
 if STATIC_DIR.exists():
